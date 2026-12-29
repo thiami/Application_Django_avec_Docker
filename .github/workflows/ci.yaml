@@ -7,15 +7,17 @@ on:
     branches: [main]
 
 env:
-  API_IMAGE: ithiam/myapi_k8
   FRONT_IMAGE: ithiam/myfront_k8
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: azure/setup-helm@v4
+
       - name: Valider la chart
         run: |
           helm lint ./ma_chart
@@ -25,47 +27,47 @@ jobs:
     needs: test
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - name: api
-            image: ithiam/myapi_k8
-            dockerfile: Dockerfile.api
-          - name: front
-            image: ithiam/myfront_k8
-            dockerfile: Dockerfile.front
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: docker/setup-buildx-action@v3
+
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{ matrix.dockerfile }}
+          file: Dockerfile.front
           push: true
           tags: |
-            ${{ matrix.image }}:${{ github.sha }}
-            ${{ matrix.image }}:latest
+            ${{ env.FRONT_IMAGE }}:${{ github.sha }}
+            ${{ env.FRONT_IMAGE }}:latest
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: k8s-runners            # le runner dans votre cluster
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: k8s-runners
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: azure/setup-helm@v4
+
       - uses: azure/setup-kubectl@v4
-      - name: Déployer
+
+      - name: Déployer le frontend
         run: |
           helm upgrade --install monapp ./ma_chart \
             --namespace default \
-            --set api.image=${{ env.API_IMAGE }}:${{ github.sha }} \
             --set front.image=${{ env.FRONT_IMAGE }}:${{ github.sha }} \
             --atomic --timeout 5m
-      - name: Vérifier
+
+      - name: Vérifier le déploiement
         run: |
-          kubectl rollout status deploy/api -n default --timeout=120s
-          kubectl rollout status deploy/front -n default --timeout=120s
+          kubectl rollout status deploy/front \
+            -n default \
+            --timeout=120s
