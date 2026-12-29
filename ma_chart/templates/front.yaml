@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: front
-          image: ithiam/myfront_k8:v2.0.0
+          image: {{ .Values.front.image }}
           
           imagePullPolicy: Always 
           envFrom:
