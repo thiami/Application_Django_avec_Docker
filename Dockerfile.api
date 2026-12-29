@@ -1,0 +1,15 @@
+FROM python:latest
+
+WORKDIR /api
+
+RUN pip install psycopg2>=2.9 djangorestframework>=3.13 Django>=5.0 requests
+
+# Collecter les fichiers statiques
+
+
+COPY . .
+
+RUN python manage.py collectstatic --noinput
+
+
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

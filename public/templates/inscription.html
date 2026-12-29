@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Créer un compte | Collabo{% endblock %}
+
+{% block content %}
+
+<h1>Créer un compte</h1>
+
+<p>Rejoignez la communauté Collabo !</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">
+        Créer mon compte
+    </button>
+</form>
+
+<p style="margin-top: 20px;">
+    Vous avez déjà un compte ?
+    <a href="{% url 'login' %}">Se connecter</a>
+</p>
+
+{% endblock %}

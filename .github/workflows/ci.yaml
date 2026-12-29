@@ -1,0 +1,31 @@
+name: Django CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu:latest
+
+    steps:
+      # 1. Récupération du code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Installation de Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 3. Installation des dépendances
+      - name: Install dependencies
+        run: |
+          pip install -r requirement.txt
+
+      # 4. Exécution des tests Django
+      - name: Run tests
+        run: |
+          python manage.py test

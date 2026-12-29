@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des Activités{% endblock %}
+
+{% block content %}
+    <h2>Filtrer les Activités</h2>
+
+    <form method="get" action="{% url 'activite_list' %}">
+        <label for="ville">Ville:</label>
+        <select id="ville" name="ville" onchange="this.form.submit()">
+            <option value="">Toutes les villes</option>
+            {% for ville in villes %}
+                <option value="{{ ville.id }}" {% if ville.id|stringformat:"s" == selected_ville %}selected{% endif %}>
+                    {{ ville.nom }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="type">Type d'activité:</label>
+        <select id="type" name="type" onchange="this.form.submit()">
+            <option value="">Tous les types</option>
+            {% for type in types_activites %}
+                <option value="{{ type.id }}" {% if type.id|stringformat:"s" == selected_type %}selected{% endif %}>
+                    {{ type.type }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <h2>Liste des Activités</h2>
+
+    {% if activites %}
+        <ul>
+            {% for activite in activites %}
+                <li>
+                    <strong>{{ activite.nom }}</strong>
+                    - Ville: {{ activite.ville.nom }}
+                    - Type: {{ activite.type.type }}
+                    - Adresse: {{ activite.adresse }}  
+                    - Créateur: {{ activite.createur.username }}
+                    - Date: {{ activite.date|date:"d M Y H:i" }}
+                    - Inscrits: {{ activite.registration_set.count }}
+                    
+                    {% if user.is_authenticated %}
+                        {% if user == activite.createur %}
+                            - <a href="{% url 'inscription_activite_list' activite.id %}">Voir les inscrits</a>
+                            - <a href="{% url 'supprimer_activite' activite.id %}">Supprimer</a>
+                        {% else %}
+                            - <a href="{% url 'inscription_activite' activite.id %}">S'inscrire</a>
+                        {% endif %}
+                    {% else %}
+                        - <a href="{% url 'login' %}">Connectez-vous pour vous inscrire</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Aucune activité ne correspond à vos critères.</p>
+    {% endif %}
+{% endblock %}
