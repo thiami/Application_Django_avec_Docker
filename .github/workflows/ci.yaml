@@ -31,13 +31,18 @@ jobs:
     steps:
       - name: Tester le token Docker Hub
         env:
-          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          DOCKER_USER: $${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_TOKEN: $${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           RESPONSE=$(curl -sS \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n \
+              --arg username "$DOCKER_USER" \
+              --arg password "$DOCKER_TOKEN" \
+              '{username: $username, password: $password}')" \
             -o /tmp/docker-response.json \
             -w "%{http_code}" \
-            -u "$DOCKER_USER:$DOCKER_TOKEN" \
             https://hub.docker.com/v2/users/login/)
 
           echo "Code HTTP : $RESPONSE"
