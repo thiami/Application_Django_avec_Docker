@@ -4,3 +4,5 @@ config:
   #DATABASE_HOST: postgres-service
   DATABASE_HOST: postgres-service.mon-space
 
+front:
+  image: ithiam/myfront_k8
