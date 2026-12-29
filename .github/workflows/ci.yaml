@@ -29,24 +29,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Tester le token Docker Hub
-        env:
-          DOCKER_USER: $${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKER_TOKEN: $${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          RESPONSE=$(curl -sS \
-            -X POST \
-            -H "Content-Type: application/json" \
-            -d "$(jq -n \
-              --arg username "$DOCKER_USER" \
-              --arg password "$DOCKER_TOKEN" \
-              '{username: $username, password: $password}')" \
-            -o /tmp/docker-response.json \
-            -w "%{http_code}" \
-            https://hub.docker.com/v2/users/login/)
-
-          echo "Code HTTP : $RESPONSE"
-
+      
       - uses: actions/checkout@v4
 
       - uses: docker/setup-buildx-action@v3
