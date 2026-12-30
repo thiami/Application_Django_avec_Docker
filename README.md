@@ -279,6 +279,8 @@ Ce projet permet de mettre en pratique les principales étapes d'une chaîne Dev
 
 L'objectif est de réduire les interventions manuelles, de fiabiliser le processus de livraison et de faciliter le déploiement des applications à chaque nouvelle version.
 
+![alt text](<Capture d’écran du 2026-12-29 23-15-38.png>)
+
 ## 👨‍💻 Auteur
 
 **Thiami**
