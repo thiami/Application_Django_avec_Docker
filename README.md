@@ -127,6 +127,8 @@ Cette stratégie permet de retrouver facilement l'image correspondant à un comm
 
 **Important :** dans le workflow actuel, seule l'image de `front` est construite et publiée. La construction et la publication de l'image `api` ne sont pas encore automatisées dans ce pipeline.
 
+![alt text](image.png)
+
 ### 3. Déploiement continu — CD
 
 Le job `deploy` dépend de la réussite du job `build`.
